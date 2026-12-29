@@ -1,0 +1,12 @@
+// Appended to an exact disposable source copy, not a public entropy input API.
+@Test
+fn SecureUuidIndependentGoldenBits(){
+    const zeros=Bytes.New(16);const ones=Crypto.HexDecodeBytes("ffffffffffffffffffffffffffffffff");
+    AssertEq(Result.UnwrapOr(formatVersion4(zeros),""),"00000000-0000-4000-8000-000000000000");
+    AssertEq(Result.UnwrapOr(formatVersion4(ones),""),"ffffffff-ffff-4fff-bfff-ffffffffffff");
+    AssertEq(Result.UnwrapOr(formatVersion7(0x018f3b1a7c00,ones),""),"018f3b1a-7c00-7fff-bfff-ffffffffffff");
+    AssertEq(Result.UnwrapOr(formatVersion7(281474976710655,zeros),""),"ffffffff-ffff-7000-8000-000000000000");
+    AssertEq(Crypto.HexEncode(ones),"ffffffffffffffffffffffffffffffff");
+    AssertEq(Result.ErrorOr(formatVersion4(Bytes.New(15)),""),"EntropyUnavailable");AssertEq(Result.ErrorOr(formatVersion7(0,Bytes.New(17)),""),"EntropyUnavailable");
+    AssertEq(Result.ErrorOr(formatVersion7(-1,zeros),""),"InvalidTimestamp");
+}

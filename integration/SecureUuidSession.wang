@@ -1,0 +1,13 @@
+import "../src/lib.wang" as uuid;
+fn main(){
+    const before=Time.NowMs();Assert(before>0);
+    const actual=uuid.Version7Secure();Assert(Result.IsOk(actual));const after=Time.NowMs();
+    const value=Result.UnwrapOr(actual,"");Assert(uuid.IsValid(value)&&uuid.Version(value)==7&&uuid.Variant(value)==10);
+    const bytes=Crypto.HexDecodeBytes(value.Substr(0,8)+value.Substr(9,4));var millis:int64=0;
+    for i in 0..6{millis=millis*256+bytes[i];}
+    Assert(millis>=before&&millis<=after);
+    const v4=uuid.NewSecure();Assert(Result.IsOk(v4));Assert(uuid.Version(Result.UnwrapOr(v4,""))==4&&uuid.Variant(Result.UnwrapOr(v4,""))==10);
+    const fixed=uuid.Version7SecureAt(281474976710655);Assert(Result.IsOk(fixed));Assert(Result.UnwrapOr(fixed,"").StartsWith("ffffffff-ffff-7"));
+    AssertEq(Result.ErrorOr(uuid.Version7SecureAt(-1),""),"InvalidTimestamp");
+    Io.Println("secure UUID actual OS entropy and wall timestamp PASS");
+}

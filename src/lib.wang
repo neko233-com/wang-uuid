@@ -16,11 +16,11 @@ fn HexChar(c: string) -> bool {
 }
 
 pub fn IsValid(text: string) -> bool {
-    let s: string = text.Trim();
+    const s: string = text.Trim();
     if (s.Len() != 36) { return false; }
     var i: int64 = 0;
     while (i < 36) {
-        let c: string = s.Substr(i as int32, 1);
+        const c: string = s.Substr(i as int32, 1);
         if (i == 8 || i == 13 || i == 18 || i == 23) {
             if (c != "-") { return false; }
         } else {
@@ -44,23 +44,21 @@ fn HexValue(c: string) -> int64 {
 
 pub fn Version(text: string) -> int64 {
     if (!IsValid(text)) { return 0; }
-    let s: string = text.Trim();
+    const s: string = text.Trim();
     return HexValue(s.Substr(14, 1));
 }
 
 // RFC 4122 variant returns 10 for variant 10xx, 0 when invalid or other.
 pub fn Variant(text: string) -> int64 {
     if (!IsValid(text)) { return 0; }
-    let s: string = text.Trim();
-    let nibble: int64 = HexValue(s.Substr(19, 1));
-    if (nibble >= 8) { return 10; }
-    if (nibble >= 4) { return 2; }
-    if (nibble >= 1) { return 1; }
+    const s: string = text.Trim();
+    const nibble: int64 = HexValue(s.Substr(19, 1));
+    if (nibble >= 8 && nibble <= 11) { return 10; }
     return 0;
 }
 
 pub fn Normalize(text: string) -> string {
-    let s: string = text.Trim();
+    const s: string = text.Trim();
     if (s.StartsWith(r#"{"#) && s.EndsWith(r#"}"#) && s.Len() == 38) {
         return Normalize(s.Substr(1, 36));
     }
@@ -69,4 +67,45 @@ pub fn Normalize(text: string) -> string {
 
 pub fn Nil() -> string {
     return "00000000-0000-0000-0000-000000000000";
+}
+
+// Secure UUID factories require Wang Crypto.SecureRandomBytes. Existing
+// New/V7 remain legacy seeded/backend-dependent identifier wrappers.
+fn formatSecureUuid(raw:bytes)->string {
+    const hex=Crypto.HexEncode(raw);
+    return hex.Substr(0,8)+"-"+hex.Substr(8,4)+"-"+hex.Substr(12,4)+"-"+hex.Substr(16,4)+"-"+hex.Substr(20,12);
+}
+fn formatVersion4(entropy:bytes)->Result<string,string>{
+    if(entropy.Len()!=16){return Result.Error("EntropyUnavailable");}
+    const raw=entropy.Slice(0,16);
+    raw[6]=64+(raw[6]%16);raw[8]=128+(raw[8]%64);
+    return Result.Ok(formatSecureUuid(raw));
+}
+fn validUnixMilliseconds(value:int64)->bool{return value>=0&&value<=281474976710655;}
+fn formatVersion7(unixMilliseconds:int64,entropy:bytes)->Result<string,string>{
+    if(!validUnixMilliseconds(unixMilliseconds)){return Result.Error("InvalidTimestamp");}
+    if(entropy.Len()!=16){return Result.Error("EntropyUnavailable");}
+    const raw=entropy.Slice(0,16);var remaining=unixMilliseconds;
+    for i in 0..6{raw[5-i]=(remaining%256) as int32;remaining=remaining/256;}
+    raw[6]=112+(raw[6]%16);raw[8]=128+(raw[8]%64);
+    return Result.Ok(formatSecureUuid(raw));
+}
+// RFC 9562 v4. OS failure is recoverable, no legacy fallback or replay.
+pub fn NewSecure()->Result<string,string>{
+    const random=Crypto.SecureRandomBytes(16);
+    if(!Result.IsOk(random)){return Result.Error(Result.ErrorOr(random,"EntropyUnavailable"));}
+    return formatVersion4(Result.UnwrapOr(random,Bytes.New(0)));
+}
+// RFC 9562 v7 exact unsigned 48-bit Unix millisecond prefix, 74 random bits.
+// No same-millisecond or cross-owner monotonic guarantee.
+pub fn Version7SecureAt(unixMilliseconds:int64)->Result<string,string>{
+    if(!validUnixMilliseconds(unixMilliseconds)){return Result.Error("InvalidTimestamp");}
+    const random=Crypto.SecureRandomBytes(16);
+    if(!Result.IsOk(random)){return Result.Error(Result.ErrorOr(random,"EntropyUnavailable"));}
+    return formatVersion7(unixMilliseconds,Result.UnwrapOr(random,Bytes.New(0)));
+}
+pub fn Version7Secure()->Result<string,string>{
+    const now=Time.NowMs();
+    if(now<=0){return Result.Error("ClockUnavailable");}
+    return Version7SecureAt(now);
 }
