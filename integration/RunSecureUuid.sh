@@ -7,7 +7,7 @@ scratch=$(mktemp -d /tmp/wang-uuid-secure.XXXXXX);trap 'rm -rf -- "$scratch"' EX
 "$compiler" check tests/Uuid.test.wang --ownership
 "$compiler" test tests/Uuid.test.wang --strict -j 1
 "$compiler" test tests/Uuid.test.wang --strict --native -j 1
-cat src/lib.wang integration/InternalLayout.append.txt > "$scratch/Internal.test.wang"
+cat src/UuidCodec.wang integration/InternalLayout.append.txt > "$scratch/Internal.test.wang"
 "$compiler" test "$scratch/Internal.test.wang" --strict -j 1
 "$compiler" test "$scratch/Internal.test.wang" --strict --native -j 1
 "$compiler" check integration/SecureUuidSession.wang --ownership

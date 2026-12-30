@@ -16,6 +16,7 @@ fn HexChar(c: string) -> bool {
 }
 
 pub fn IsValid(text: string) -> bool {
+    if (text.Len() > 256) { return false; }
     const s: string = text.Trim();
     if (s.Len() != 36) { return false; }
     var i: int64 = 0;
@@ -58,10 +59,12 @@ pub fn Variant(text: string) -> int64 {
 }
 
 pub fn Normalize(text: string) -> string {
-    const s: string = text.Trim();
+    if (text.Len() > 256) { return ""; }
+    var s: string = text.Trim();
     if (s.StartsWith(r#"{"#) && s.EndsWith(r#"}"#) && s.Len() == 38) {
-        return Normalize(s.Substr(1, 36));
+        s = s.Substr(1, 36);
     }
+    if (!IsValid(s) || s.Len() != 36) { return ""; }
     return s.ToLower();
 }
 

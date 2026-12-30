@@ -24,3 +24,5 @@ IsValid 仍是去除首尾空白的形状校验，而非语义/熵证明。
 真实 Unix 毫秒前缀位于前后采样之间；实际 Kiri Linux x64 静态
 网络隔离 PASS，自有容器和临时目录清理。不宣称 Windows 实测、
 全平台、单调序列或统计随机安全证明。
+
+0.2 canonical `UuidCodec`: IsValid checks trimmed canonical shape within raw256 characters, not semantic version/variant. Normalize accepts exact canonical or balanced braced UUID after trimming, outputs lowercase canonical or empty on invalid, never arbitrary text. Secure factories unchanged; use checked Result, not legacy New/V7 as a security RNG, and never use UUID as a bearer token. Mac primary f8303 strict root/test/integration and 7/7 tests plus actual local entropy/wall timestamp session passed. Prior native/Linux receipts remain historical.

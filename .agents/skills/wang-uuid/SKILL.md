@@ -8,12 +8,12 @@ description: "Generate/validate UUID v4/v7, explicit secure OS entropy Result an
 
 Use the exact package API, not a guessed standard-library equivalent.
 
-- Package: `wang-uuid`, manifest version `0.1.0`, entry `src/lib.wang`.
+- Package: `wang-uuid`, manifest version `0.2.0`, entry `src/UuidCodec.wang`.
 - Source revision: `f691196a77a213eba4dd3f156390afdd4ea849c1` (reviewed source, not a release tag).
 - Catalog source evidence: `f691196a77a213eba4dd3f156390afdd4ea849c1` (historical proof may differ from the source revision).
 - Declared dependency aliases: none. Preserve a checked lock and the configured shared cache.
-- Read `wang.toml`, `src/lib.wang`, and `README.md` before implementing a consumer; exact signatures and limitations live there. Relative imports are case-sensitive.
-- For a new consumer, the named-ref descriptor is `uuid = { git = "https://github.com/neko233-com/wang-uuid", branch = "main" }` under `[dependencies]`. Verify the resolved commit against the source you reviewed and retain its exact lock. Import with `import uuid;`. Do not silently update an existing lock.
+- Read `wang.toml`, `src/UuidCodec.wang`, and `README.md` before implementing a consumer; exact signatures and limitations live there. Relative imports are case-sensitive.
+- For a new consumer, the named-ref descriptor is `UuidCodec = { git = "https://github.com/neko233-com/wang-uuid", branch = "main" }` under `[dependencies]`. Verify the resolved commit against the source you reviewed and retain its exact lock. Import with `import UuidCodec;`. Do not silently update an existing lock.
 
 ## Choose the API
 
@@ -31,3 +31,5 @@ Use the exact package API, not a guessed standard-library equivalent.
 - Start with `wang check .`; run only the affected existing test group(s): `tests/Uuid.test.wang`.
 - Example from repo root: `wang test tests/Uuid.test.wang --strict -j 1` and `wang test tests/Uuid.test.wang --strict --native -j 1`. These are commands, not new verification receipts. Use only the changed test group during development; use explicit synthetic/local service fixtures and remove only owned scratch processes/files.
 - If the checked compiler or dependency rejects older syntax, migrate intentionally with tests; never disable ownership to hide a diagnostic. Do not claim TLS, live service, platform or production acceptance beyond actual evidence.
+
+0.2 canonical `UuidCodec`: IsValid checks trimmed canonical shape within raw256 characters, not semantic version/variant. Normalize accepts exact canonical or balanced braced UUID after trimming, outputs lowercase canonical or empty on invalid, never arbitrary text. Secure factories unchanged; use checked Result, not legacy New/V7 as a security RNG, and never use UUID as a bearer token. Mac primary f8303 strict root/test/integration and 7/7 tests plus actual local entropy/wall timestamp session passed. Prior native/Linux receipts remain historical.

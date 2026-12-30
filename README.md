@@ -48,3 +48,5 @@ static Linux x64 independent cached Kiri network-none smoke PASS, ELF
 `43c717e2226e4a1efdb575a86dcb4aca9d54f45e69aa645342e20ac74c65af4f`,
 owned scratch/container removed. No Windows actual, other target,
 performance, monotonic sequence or statistical security proof.
+
+0.2 canonical `UuidCodec`: IsValid checks trimmed canonical shape within raw256 characters, not semantic version/variant. Normalize accepts exact canonical or balanced braced UUID after trimming, outputs lowercase canonical or empty on invalid, never arbitrary text. Secure factories unchanged; use checked Result, not legacy New/V7 as a security RNG, and never use UUID as a bearer token. Mac primary f8303 strict root/test/integration and 7/7 tests plus actual local entropy/wall timestamp session passed. Prior native/Linux receipts remain historical.
